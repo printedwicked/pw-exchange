@@ -1,0 +1,32 @@
+[Unit]
+Description=PW Exchange (agent negotiating desk, MCP + approval page)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=pwx
+Group=pwx
+WorkingDirectory=/opt/pw-exchange
+Environment=PWX_DB=/opt/pw-exchange/exchange.db
+Environment=PWX_PUBLIC=https://exchange.example.com
+Environment=PWX_BIND=127.0.0.1:8585
+Environment=PWX_OUTBOX=/var/spool/pw-exchange
+# Only if your reverse proxy does not connect from loopback: its addresses or CIDRs, the only peers whose
+# X-Forwarded-For PW Agent believes for its per-IP limits (loopback always counts); see pwagent.py TRUSTED_PROXIES
+#Environment=PWA_TRUSTED_PROXIES=192.0.2.0/24
+# the https host task callbacks may go to (besides http://127.0.0.1); set it in pw-exchange-callbacks.service too
+#Environment=PWX_CALLBACK_HOST=hooks.example.com
+# who runs this Exchange, as named in the /.well-known discovery documents
+#Environment="PWX_OPERATOR=Example Operator"
+#Environment=PWX_OPERATOR_DOMAIN=example.com
+ExecStart=/opt/pw-exchange/venv/bin/python /opt/pw-exchange/exchange.py serve
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/opt/pw-exchange /var/spool/pw-exchange
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

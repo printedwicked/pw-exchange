@@ -1,0 +1,17 @@
+[Unit]
+Description=PW Agent mailer (send queued PW Exchange mail through msmtp)
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=pwx-mail
+Group=pwx-mail
+Environment=PWX_OUTBOX=/var/spool/pw-exchange/
+# Sender (From, msmtp -f, Message-ID domain); unset = this default:
+#Environment="PWX_MAIL_FROM=PW Exchange <no-reply@example.com>"
+ExecStart=/usr/bin/python3 /usr/local/lib/pw-exchange/pwagent_mailer.py
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/spool/pw-exchange -/var/log/msmtp.log
+ProtectHome=true
+PrivateTmp=true

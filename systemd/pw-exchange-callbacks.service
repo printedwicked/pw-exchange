@@ -1,0 +1,22 @@
+[Unit]
+Description=PW Exchange task callbacks (send the signed decision callbacks that are due)
+After=network-online.target pw-exchange.service
+
+[Service]
+Type=oneshot
+User=pwx
+Group=pwx
+WorkingDirectory=/opt/pw-exchange
+Environment=PWX_DB=/opt/pw-exchange/exchange.db
+Environment=PWX_PUBLIC=https://exchange.example.com
+# source -> {url, secret, owner}; root:pwx 0640 (see README, "Task callbacks"). Missing file: nothing is sent, each callback is
+# recorded as no-config. A file that is there but unusable (bad mode, bad JSON): nothing sent, all left pending, exit 1.
+Environment=PWX_TASK_CALLBACKS=/etc/pw-exchange/task-callbacks.json
+# the https host task callbacks may go to (besides http://127.0.0.1); the same value as in pw-exchange.service
+#Environment=PWX_CALLBACK_HOST=hooks.example.com
+ExecStart=/opt/pw-exchange/venv/bin/python /opt/pw-exchange/exchange.py callbacks
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/opt/pw-exchange
+ProtectHome=true
+PrivateTmp=true

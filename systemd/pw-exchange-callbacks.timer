@@ -1,0 +1,10 @@
+[Unit]
+Description=Send due PW Exchange task callbacks every 30 seconds
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=30s
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target

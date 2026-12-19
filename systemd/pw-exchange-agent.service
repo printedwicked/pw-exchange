@@ -1,0 +1,22 @@
+[Unit]
+Description=PW Agent engine (both sides' agents in PW Agent deals on PW Exchange)
+After=network-online.target pw-exchange.service
+
+[Service]
+User=pwx
+Group=pwx
+WorkingDirectory=/opt/pw-exchange
+Environment=PWX_DB=/opt/pw-exchange/exchange.db
+Environment=PWX_PUBLIC=https://exchange.example.com
+Environment=PWX_OUTBOX=/var/spool/pw-exchange
+ExecStart=/opt/pw-exchange/venv/bin/python /opt/pw-exchange/pwagent.py run
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/opt/pw-exchange /var/spool/pw-exchange
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
